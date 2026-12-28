@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شاه‌مات | شطرنج آنلاین</title>
+<meta name="claude:search" content="A full chess game in the browser in the style of chess.com, with a Persian right-to-left interface. Play against a computer opponent at five strength levels or against a friend on the same device, with clocks, move list, evaluation bar, hints, undo, board themes and sounds. Dark theme, drag-and-drop pieces. Also known as an online chess site or chess app.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="game">
+<div class="drawer-bg" id="drawerBg"></div>
+<nav class="drawer" id="drawer">
+  <div class="drawer-h"><span class="logo-k">♞</span> <span data-i="menu">منو</span></div>
+  <button data-page="game" class="on" data-i="game">♟ بازی</button>
+  <button data-page="analysis" data-i="analysis">🔍 آنالیز</button>
+  <button data-page="learn" data-i="learn">📚 یادگیری</button>
+  <button data-page="editor" data-i="editor">🧩 ساخت موقعیت</button>
+  <div class="drawer-sec" data-i="language">🌐 زبان</div>
+  <div class="langs"><button data-lang="fa">فارسی</button><button data-lang="en">English</button></div>
+</nav>
+<header class="top">
+  <div class="logo"><span class="logo-k">♞</span><b data-i="logo">شاه‌مات</b><small data-i="logoSub">شطرنج</small></div>
+  <div class="top-tools">
+    <div class="themes" id="themes" data-it="boardColour" title="رنگ صفحه">
+      <button data-theme="green" style="--a:#769656;--b:#eeeed2" aria-label="سبز"></button>
+      <button data-theme="brown" style="--a:#b58863;--b:#f0d9b5" aria-label="قهوه‌ای"></button>
+      <button data-theme="blue" style="--a:#5d7fa3;--b:#dfe7ef" aria-label="آبی"></button>
+      <button data-theme="night" style="--a:#4a5568;--b:#9aa5b8" aria-label="شب"></button>
+    </div>
+    <button class="icon-btn" id="btnSound" data-it="sound" title="صدا">🔊</button>
+    <button class="icon-btn menu-btn" id="btnMenu" data-it="menu" title="منو">☰</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="board-col">
+    <div class="pbar" id="barTop">
+      <div class="avatar" id="avTop">♚</div>
+      <div class="pinfo"><div class="pname" id="nameTop">—</div><div class="caps" id="capTop"></div></div>
+      <div class="clock" id="clkTop">--:--</div>
+    </div>
+    <div class="board-wrap">
+      <div class="evalbar" id="evalbar" data-it="evalTitle" title="ارزیابی موقعیت"><div class="ev-w" id="evW"></div><span id="evTxt">0.0</span></div>
+      <div class="board-box">
+        <div class="board" id="board" data-theme="green"></div>
+        <svg id="marks" viewBox="0 0 800 800" aria-hidden="true"></svg>
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+    <div class="pbar" id="barBot">
+      <div class="avatar" id="avBot">♔</div>
+      <div class="pinfo"><div class="pname" id="nameBot">—</div><div class="caps" id="capBot"></div></div>
+      <div class="clock" id="clkBot">--:--</div>
+    </div>
+  <div class="openbar anl-only" id="openBar"><span class="ob-ico">📖</span><div class="ob-txt"><div class="op-name" id="opName">موقعیت شروع بازی</div><div class="op-en" id="opEn" dir="ltr"></div></div><div class="op-sub" id="opSub"></div></div>
+  </section>
+
+  <aside class="panel">
+    <div class="status" id="status"><span class="dot" id="dot"></span><span id="statusTxt">آماده</span></div>
+    <div class="anl-only anl-top">
+      <div class="evline" id="evline">در حال تحلیل…</div>
+      <div class="clsline" id="clsLine" hidden></div>
+    </div>
+    <div class="moves" id="moves"><div class="empty">هنوز حرکتی انجام نشده.<br>سفید شروع می‌کند.</div></div>
+    <div class="nav">
+      <button id="nFirst" data-it="first" title="اول">⏮</button>
+      <button id="nPrev" data-it="prev" title="قبلی">◀</button>
+      <button id="nNext" data-it="next" title="بعدی">▶</button>
+      <button id="nLast" data-it="last" title="آخر">⏭</button>
+    </div>
+    <div class="anl-only anl-bot">
+      <canvas id="evGraph"></canvas>
+      <div class="accline" id="accLine"></div>
+      <div class="lines-h" id="linesH"></div>
+      <div class="lines" id="lines"></div>
+      <div class="actions two"><button class="primary" id="aLoad" data-i="aLoad">📥 بارگذاری PGN</button><button id="aFlip" data-i="flip">⇅ چرخش صفحه</button><button id="aPgn" data-i="copyPgn">⧉ کپی PGN</button><button id="aReset" data-i="aReset">🗑 صفحه‌ی خالی</button></div>
+    </div>
+    <div class="actions game-only">
+      <button class="primary" id="btnNew" data-i="btnNew">＋ بازی جدید</button>
+      <button id="btnUndo" data-i="btnUndo">↶ برگشت حرکت</button>
+      <button id="btnHint" data-i="btnHint">💡 راهنمایی</button>
+      <button id="btnFlip" data-i="flip">⇅ چرخش صفحه</button>
+      <button id="btnPgn" data-i="copyPgn">⧉ کپی PGN</button>
+      <button id="btnEvBar">📊</button>
+      <button class="danger" id="btnResign">⚑ تسلیم</button>
+    </div>
+    <div class="keys game-only" data-i="keys">کلید ← و → : مرور حرکت‌ها · کشیدن مهره یا کلیک روی مبدأ و مقصد · کلیک راست: فلش و نشانه (Shift قرمز، Ctrl آبی، Alt زرد)</div>
+  </aside>
+</main>
+
+<section id="learnView" class="learn"></section>
+<section id="editorView" class="learn editor"></section>
+
+<div class="modal" id="mNew" hidden>
+  <div class="card" style="position:relative">
+    <button class="xclose" id="xNew" aria-label="close" title="✕">✕</button>
+    <h2 data-i="newGame">بازی جدید</h2>
+    <div class="grp"><label data-i="mode">حالت بازی</label>
+      <div class="seg" id="sMode">
+        <button data-v="cpu" class="on" data-i="vsCpu">🤖 با کامپیوتر</button>
+        <button data-v="two" data-i="twoP">👥 دو نفره (یک دستگاه)</button>
+      </div>
+    </div>
+    <div class="grp" id="gColor"><label data-i="yourColour">رنگ تو</label>
+      <div class="seg" id="sColor">
+        <button data-v="w" class="on" data-i="whiteBtn">♔ سفید</button>
+        <button data-v="b" data-i="blackBtn">♚ سیاه</button>
+        <button data-v="r" data-i="randomBtn">🎲 تصادفی</button>
+      </div>
+    </div>
+    <div class="grp" id="gLevel"><label><span data-i="cpuLevel">سطح کامپیوتر: </span><b id="lvName">متوسط</b></label>
+      <div class="seg lv" id="sLevel">
+        <button data-v="1" data-i="d1">۱</button><button data-v="2" data-i="d2">۲</button><button data-v="3" class="on" data-i="d3">۳</button><button data-v="4" data-i="d4">۴</button><button data-v="5" data-i="d5">۵</button>
+      </div>
+      <div class="hint-txt" id="lvDesc"></div>
+    </div>
+    <div class="grp"><label data-i="time">زمان</label>
+      <div class="seg wrap" id="sTime">
+        <button data-v="0+0" class="on" data-i="noClock">بدون ساعت</button>
+        <button data-v="1+0" data-i="min1">۱ دقیقه</button>
+        <button data-v="3+0" data-i="min3">۳ دقیقه</button>
+        <button data-v="5+0" data-i="min5">۵ دقیقه</button>
+        <button data-v="10+0" data-i="min10">۱۰ دقیقه</button>
+        <button data-v="15+10" data-i="t1510">۱۵ | ۱۰</button>
+        <button data-v="30+0" data-i="min30">۳۰ دقیقه</button>
+      </div>
+    </div>
+    <button class="start" id="btnStart" data-i="start">شروع بازی ▶</button>
+  </div>
+</div>
+
+<div class="modal" id="mPgn" hidden>
+  <div class="card">
+    <h2 data-i="pgnTitle">بارگذاری بازی برای آنالیز</h2>
+    <div class="hint-txt" style="margin-bottom:10px" data-ih="pgnHint">PGN کامل یا فقط حرکت‌ها را بچسبان (مثلاً <span dir="ltr">1. e4 c5 2. Nf3 d6</span>). فایل .pgn هم می‌توانی انتخاب کنی.</div>
+    <textarea id="pgnIn" dir="ltr" placeholder="[Event &quot;...&quot;]&#10;1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ..."></textarea>
+    <div class="row" style="margin-top:12px"><button class="primary" id="pgnGo" data-i="pgnGo">تحلیل کن</button><button id="pgnMine" data-i="pgnMine" hidden>بازی خودم</button><button id="pgnCancel" data-i="close">بستن</button></div>
+    <label class="filebtn"><span data-i="pickFile">📂 انتخاب فایل PGN</span><input type="file" id="pgnFile" accept=".pgn,.txt" hidden></label>
+  </div>
+</div>
+
+<div class="modal" id="mPromo" hidden>
+  <div class="card small"><h3 data-i="promoTitle">مهره‌ی ارتقا را انتخاب کن</h3><div class="promo" id="promoRow"></div></div>
+</div>
+
+<div class="modal" id="mEnd" hidden>
+  <div class="card small center">
+    <div class="end-ico" id="endIco">🏆</div>
+    <h2 id="endTitle">پایان بازی</h2>
+    <p id="endReason"></p>
+    <div class="row">
+      <button class="primary" id="endNew" data-i="newGame">بازی جدید</button>
+      <button id="endClose" data-i="review">مرور بازی</button>
+    </div>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script src="i18n.js"></script>
+<script src="openings.js"></script>
+<script src="app.js"></script>
+<script src="learn-base.js"></script>
+<script src="learn-A.js"></script><script src="learn-B.js"></script><script src="learn-C.js"></script><script src="learn-D.js"></script><script src="learn-E.js"></script><script src="learn-F.js"></script><script src="learn-G.js"></script><script src="learn-H.js"></script>
+<script src="learn-ui.js"></script><script src="editor.js"></script>
+</body>
+</html>
